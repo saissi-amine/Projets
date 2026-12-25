@@ -1,0 +1,46 @@
+{
+  "title": "CRI Souss-Massa — E-Gouvernance & ML Monitoring",
+  "uid": "crism-mlops-dashboard",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Prédictions ML Totales",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(crism_ml_predictions_total)", "refId": "A" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Prédictions par Niveau de Risque",
+      "gridPos": { "h": 8, "w": 16, "x": 8, "y": 0 },
+      "targets": [
+        { "expr": "rate(crism_ml_predictions_total[1m])", "legendFormat": "{{risk_label}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Latence Service Intelligent (p95)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(crism_ml_prediction_latency_seconds_bucket[5m])) by (le))", "legendFormat": "p95 latency (s)", "refId": "A" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Disponibilité Microservice ML (UP)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "up{job=\"crism-ml-service\"}", "refId": "A" }
+      ]
+    }
+  ]
+}

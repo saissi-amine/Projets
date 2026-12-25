@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRI Souss-Massa - Plateforme Intégrée E-Gouvernance (GRC & SMQ)</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Top Institutional Bar -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="logo-box">
+        <span class="logo-emblem">🇲🇦</span>
+        <div>
+          <div class="brand-title">CRI SOUSS-MASSA | المركز الجهوي للاستثمار سوس ماسة</div>
+          <div class="brand-sub">Système Intégré de E-Gouvernance (GRC & SMQ ISO 9001:2015) - AOO n° 06/2026/CRISM</div>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="phase-badge">Phase 3 : GRC + SMQ Complet</span>
+
+      <button class="btn-lang" onclick="switchTab('notifications')" title="Alertes & Relances (J-5 / J0 / J+3)">
+        🔔 <span id="notifBadgeCount">0</span>
+      </button>
+
+      <button id="langToggleBtn" class="btn-lang" title="Changer la langue / تغيير اللغة">
+        <span id="langLabel">العربية</span>
+      </button>
+
+      <div id="userBadge" class="user-badge" onclick="openLoginModal()">
+        <div class="user-avatar">👤</div>
+        <div class="user-info">
+          <span id="userFullName" class="user-name">Non Connecté</span>
+          <span id="userRole" class="user-role badge-guest">Visiteur</span>
+        </div>
+      </div>
+      <button id="logoutBtn" class="btn-lang hidden" onclick="logoutUser()" title="Se déconnecter">🚪</button>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-section-title" data-i18n="nav_menu">PILOTAGE & TABLEAUX DE BORD</div>
+      <nav class="nav-links">
+        <a href="#dashboard" class="nav-item active" onclick="switchTab('dashboard')">
+          <span class="icon">📊</span>
+          <span data-i18n="tab_dashboard">Tableau de Bord</span>
+        </a>
+        <a href="#processes" class="nav-item" onclick="switchTab('processes')">
+          <span class="icon">🗺️</span>
+          <span data-i18n="tab_processes">Cartographie Processus</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-section-title" style="margin-top:14px;">VOLET GRC (PHASE 2)</div>
+      <nav class="nav-links">
+        <a href="#governance" class="nav-item" onclick="switchTab('governance')">
+          <span class="icon">🏛️</span>
+          <span>Comité d'Audit & Gouvernance</span>
+        </a>
+        <a href="#risks" class="nav-item" onclick="switchTab('risks')">
+          <span class="icon">⚠️</span>
+          <span data-i18n="tab_risks">Cartographie des Risques</span>
+        </a>
+        <a href="#controls" class="nav-item" onclick="switchTab('controls')">
+          <span class="icon">🛡️</span>
+          <span>Contrôles Internes</span>
+        </a>
+        <a href="#audits" class="nav-item" onclick="switchTab('audits')">
+          <span class="icon">🔍</span>
+          <span>Audits Internes & FRAP</span>
+        </a>
+        <a href="#compliance" class="nav-item" onclick="switchTab('compliance')">
+          <span class="icon">⚖️</span>
+          <span>Conformité & Lois</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-section-title" style="margin-top:14px;">VOLET SMQ ISO 9001 (PHASE 3)</div>
+      <nav class="nav-links">
+        <a href="#incidents" class="nav-item" onclick="switchTab('incidents')">
+          <span class="icon">🚨</span>
+          <span>Non-Conformités & Réclamations</span>
+        </a>
+        <a href="#reviews" class="nav-item" onclick="switchTab('reviews')">
+          <span class="icon">📋</span>
+          <span>Revue de Direction & PAC</span>
+        </a>
+        <a href="#surveys" class="nav-item" onclick="switchTab('surveys')">
+          <span class="icon">⭐</span>
+          <span>Satisfaction Investisseurs</span>
+        </a>
+        <a href="#documents" class="nav-item" onclick="switchTab('documents')">
+          <span class="icon">📑</span>
+          <span data-i18n="tab_documents">Procédures & SAE VISIATIV</span>
+        </a>
+        <a href="#indicators" class="nav-item" onclick="switchTab('indicators')">
+          <span class="icon">📈</span>
+          <span data-i18n="tab_indicators">Indicateurs (KPI / KRI)</span>
+        </a>
+        <a href="#actions" class="nav-item" onclick="switchTab('actions')">
+          <span class="icon">🎯</span>
+          <span data-i18n="tab_actions">Plan Unique (CAPA)</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-section-title" style="margin-top:14px;">ADMINISTRATION & SÉCURITÉ</div>
+      <nav class="nav-links">
+        <a href="#notifications" class="nav-item" onclick="switchTab('notifications')">
+          <span class="icon">🔔</span>
+          <span>Notifications & Relances</span>
+        </a>
+        <a href="#admin" class="nav-item" onclick="switchTab('admin')">
+          <span class="icon">👥</span>
+          <span>Utilisateurs & RBAC</span>
+        </a>
+        <a href="#audit" class="nav-item" onclick="switchTab('audit')">
+          <span class="icon">📜</span>
+          <span data-i18n="tab_audit">Journal DNSSI (12 Mois)</span>
+        </a>
+        <a href="#backup" class="nav-item" onclick="switchTab('backup')">
+          <span class="icon">💾</span>
+          <span data-i18n="tab_backup">Sauvegarde & PRA</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-indicator"><span class="dot-online"></span><span>GRC + SMQ : 100% Actif</span></div>
+        <div class="status-indicator"><span class="dot-online"></span><span>SAE VISIATIV : Connecté</span></div>
+        <div class="status-indicator"><span class="dot-online"></span><span>RBAC / HMAC / MFA : Actif</span></div>
+        <div class="version-label">Version 3.0 (Phase 3 Complète)</div>
+      </div>
+    </aside>
+
+    <!-- Content Workspace -->
+    <main class="main-content">
+      <div id="toastMessage" class="toast-message hidden"></div>
+
+      <!-- TAB 1: DASHBOARD CONSOLIDÉ -->
+      <section id="tab-dashboard" class="content-tab">
+        <div class="section-header">
+          <div>
+            <h1 data-i18n="dash_title">Tableau de Bord Intégré — GRC & SMQ ISO 9001:2015</h1>
+            <p class="subtitle" data-i18n="dash_subtitle">Consolidation temps réel : Risques, Contrôles, Audits, Non-Conformités, Satisfaction & SAE VISIATIV</p>
+          </div>
+          <button class="btn btn-primary" onclick="loadDashboardStats()">🔄 Actualiser</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon bg-amber">⚠️</div>
+            <div><div class="stat-value" id="statRisks">0</div><div class="stat-label">Risques GRC Actifs</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-emerald">🛡️</div>
+            <div><div class="stat-value" id="statControls">0</div><div class="stat-label">Contrôles Internes</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-rose">🚨</div>
+            <div><div class="stat-value" id="statIncidents">0</div><div class="stat-label">NC & Réclamations Ouvertes</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-blue">📋</div>
+            <div><div class="stat-value" id="statReviews">0</div><div class="stat-label">Revues de Direction (§9.3)</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-purple">⚖️</div>
+            <div><div class="stat-value" id="statCompliance">0</div><div class="stat-label">Obligations Conformes</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2-cols">
+          <div class="card">
+            <div class="card-header">
+              <h3>🛡️ Synthèse de Conformité GRC & ISO 9001</h3>
+              <span class="badge badge-success">Prêt Recette Globale</span>
+            </div>
+            <div class="card-body">
+              <ul class="checklist">
+                <li><span class="check-icon">✓</span> <strong>Anti-Double Saisie :</strong> 13 processus communs reliés aux risques, KPI, NC et CAPA.</li>
+                <li><span class="check-icon">✓</span> <strong>SMQ ISO 9001:2015 :</strong> Cycle de vie doc, 5P/Ishikawa, Revue de Direction & Enquêtes.</li>
+                <li><span class="check-icon">✓</span> <strong>Sécurité DNSSI / OWASP :</strong> Sessions signées HMAC, RBAC, MFA & Verrouillage compte.</li>
+                <li><span class="check-icon">✓</span> <strong>Moteur d'Escalade :</strong> Alertes automatiques J-5, J0 et escalade N+1 à J+3.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🏛️ Passerelle Interopérabilité SAE VISIATIV</h3>
+              <span class="badge badge-info">Connecteur Actif</span>
+            </div>
+            <div class="card-body">
+              <p>Versement et scellement probant des procédures approuvées, PV et rapports d'audit vers <strong>VISIATIV</strong>.</p>
+              <div class="gateway-box">
+                <div><strong>Protocole :</strong> RESTful API / OAuth 2.0 (TLS 1.3 via Reverse Proxy)</div>
+                <div><strong>Format probant :</strong> PDF/A-1a certifié avec empreinte SHA-256</div>
+                <div><strong>Documents scellés :</strong> <span id="statSaeBadge" class="badge badge-sae">0 Archivé</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: NON-CONFORMITÉS & RÉCLAMATIONS (PHASE 3 SMQ) -->
+      <section id="tab-incidents" class="content-tab hidden">
+        <div class="section-header">
+          <div>
+            <h1>Non-Conformités, Incidents & Réclamations Usagers (SMQ)</h1>
+            <p class="subtitle">Analyse causale (5 Pourquoi / Ishikawa), respect des délais Loi 55-19 et lien automatique CAPA</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('newIncidentModal')">➕ Déclarer NC / Réclamation</button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Type</th>
+                  <th>Intitulé</th>
+                  <th>Processus</th>
+                  <th>Gravité</th>
+                  <th>Méthode & Cause Racine</th>
+                  <th>Échéance SLA</th>
+                  <th>CAPA Liée</th>
+                  <th>Statut</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="incidentsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: REVUE DE DIRECTION & PAC (PHASE 3 SMQ) -->
+      <section id="tab-reviews" class="content-tab hidden">
+        <div class="section-header">
+          <div>
+            <h1>Revue de Direction (ISO 9001 §9.3) & Plan d'Amélioration Continue (PAC)</h1>
+            <p class="subtitle">Consolidation automatique des données d'entrée et suivi des décisions stratégiques</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('newReviewModal')">➕ Nouvelle Revue de Direction</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>📥 Données d'Entrée Consolidées Automatiquement (§9.3.2)</h3>
+            <span class="badge badge-info">Temps Réel</span>
+          </div>
+          <div class="card-body">
+            <div class="stats-grid" id="reviewInputsGrid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Historique des Revues de Direction & Décisions PAC</h3></div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Référence</th>
+                  <th>Titre</th>
+                  <th>Date</th>
+                  <th>Présidence</th>
+                  <th>Décisions Arrêtées</th>
+                  <th>Plan d'Amélioration Continue (PAC)</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="reviewsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ENQUÊTES DE SATISFACTION (PHASE 3 SMQ) -->
+      <section id="tab-surveys" class="content-tab hidden">
+        <div class="section-header">
+          <div>
+            <h1>Écoute Client & Enquêtes de Satisfaction Investisseurs</h1>
+            <p class="subtitle">Chaque enquête recalcule automatiquement le KPI-QUAL-01 de satisfaction globale</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('newSurveyModal')">➕ Saisir une Enquête</button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Référence</th>
+                  <th>Répondant</th>
+                  <th>Processus Évalué</th>
+                  <th>Satisfaction Globale</th>
+                  <th>Respect des Délais</th>
+                  <th>Commentaires</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="surveysTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: NOTIFICATIONS & RELANCES (PHASE 3) -->
+      <section id="tab-notifications" class="content-tab hidden">
+        <div class="section-header">
+          <div>
+            <h1>Moteur de Notifications & Relances Automatiques</h1>
+            <p class="subtitle">Détection des échéances CAPA : Rappel J-5, Échéance J0, Escalade hiérarchique J+3</p>
+          </div>
+          <button class="btn btn-primary" onclick="runEscalations()">⚡ Exécuter Contrôle des Échéances</button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Niveau</th>
+                  <th>Titre</th>
+                  <th>Message</th>
+                  <th>Destinataire</th>
+                  <th>Objet</th>
+                  <th>Date</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="notificationsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ADMINISTRATION UTILISATEURS & RBAC (PHASE 3) -->
+      <section id="tab-admin" class="content-tab hidden">
+        <div class="section-header">
+          <div>
+            <h1>Administration des Utilisateurs, Rôles (RBAC) & MFA</h1>
+            <p class="subtitle">Gestion des comptes nominatifs et politiques MFA (Réservé Administrateur / Direction)</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('newUserModal')">➕ Nouvel Utilisateur</button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Identifiant</th>
+                  <th>Nom Complet</th>
+                  <th>Email</th>
+                  <th>Rôle RBAC</th>
+                  <th>Département</th>
+                  <th>MFA</th>
+                  <th>État Compte</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE 2 GRC TABS -->
+      <section id="tab-governance" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Organes de Gouvernance & Comité d'Audit</h1><p class="subtitle">Sessions, participants, ordres du jour et décisions</p></div>
+          <button class="btn btn-primary" onclick="openModal('newMeetingModal')">➕ Nouvelle Session</button>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="data-table"><thead><tr><th>Réf.</th><th>Instance</th><th>Titre</th><th>Date</th><th>Participants</th><th>Décisions</th><th>Statut</th></tr></thead><tbody id="governanceTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-controls" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Bibliothèque des Contrôles Internes</h1><p class="subtitle">Contrôles préventifs, détectifs, périodicités et efficacité</p></div>
+          <button class="btn btn-primary" onclick="openModal('newControlModal')">➕ Ajouter un Contrôle</button>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="data-table"><thead><tr><th>Code</th><th>Intitulé</th><th>Processus</th><th>Risque</th><th>Nature</th><th>Fréquence</th><th>Responsable</th><th>Dernier Test</th><th>Efficacité</th></tr></thead><tbody id="controlsTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-audits" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Missions d'Audit Interne & Constats (FRAP)</h1><p class="subtitle">Plan annuel d'audit et recommandations raccordées au CAPA</p></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-primary" onclick="openModal('newAuditModal')">➕ Nouvelle Mission</button>
+            <button class="btn btn-secondary" onclick="openModal('newFindingModal')">📝 Nouveau Constat FRAP</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><h3>Missions d'Audit</h3></div><div class="table-responsive"><table class="data-table"><thead><tr><th>Réf.</th><th>Titre</th><th>Type</th><th>Chef de Mission</th><th>Processus</th><th>Période</th><th>Statut</th></tr></thead><tbody id="auditMissionsTableBody"></tbody></table></div></div>
+        <div class="card"><div class="card-header"><h3>Constats (FRAP) & Recommandations</h3></div><div class="table-responsive"><table class="data-table"><thead><tr><th>Réf.</th><th>Mission</th><th>Faits</th><th>Gravité</th><th>Recommandation</th><th>Action CAPA</th><th>Statut</th></tr></thead><tbody id="auditFindingsTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-compliance" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Veille & Registre de Conformité (Compliance)</h1><p class="subtitle">Lois 47-18, 55-19, 09-08, DNSSI et Marchés Publics</p></div>
+          <button class="btn btn-primary" onclick="openModal('newComplianceModal')">➕ Nouvelle Obligation</button>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="data-table"><thead><tr><th>Réf.</th><th>Thématique</th><th>Texte Juridique</th><th>Processus</th><th>Exigence Clé</th><th>Évaluation</th><th>Évaluateur</th></tr></thead><tbody id="complianceTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-risks" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Cartographie des Risques (ISO 31000)</h1><p class="subtitle">Évaluation criticité (P × I × D) et stratégies d'atténuation</p></div>
+          <button class="btn btn-primary" onclick="openModal('newRiskModal')">➕ Déclarer un Risque</button>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="data-table"><thead><tr><th>Code</th><th>Intitulé</th><th>Processus</th><th>Catégorie</th><th>P</th><th>I</th><th>Score</th><th>Niveau</th><th>Stratégie</th><th>Propriétaire</th></tr></thead><tbody id="risksTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-processes" class="content-tab hidden">
+        <div class="section-header"><div><h1>Cartographie Unifiée des Processus CRI SM</h1><p class="subtitle">Référentiel central partagé (M01-S05)</p></div></div>
+        <div class="card"><div class="table-responsive"><table class="data-table"><thead><tr><th>Code</th><th>Intitulé (FR)</th><th>Intitulé (AR)</th><th>Catégorie</th><th>Pilote</th><th>Statut</th></tr></thead><tbody id="processesTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-actions" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Plan d'Action Unique Consolidé (CAPA)</h1><p class="subtitle">Convergence : Risques, Audits, Non-Conformités, Revues & Contrôles</p></div>
+          <button class="btn btn-primary" onclick="openModal('newActionModal')">➕ Ajouter une Action</button>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="data-table"><thead><tr><th>Réf.</th><th>Description</th><th>Source</th><th>Processus</th><th>Responsable</th><th>Échéance</th><th>Avancement</th><th>Statut</th><th>Action</th></tr></thead><tbody id="actionsTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-documents" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Cycle de Vie Documentaire & SAE VISIATIV</h1><p class="subtitle">Workflow (Rédaction → Vérification → Approbation), export PDF/A & versement VISIATIV</p></div>
+          <button class="btn btn-primary" onclick="openModal('newProcedureModal')">➕ Nouvelle Procédure</button>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="data-table"><thead><tr><th>Réf.</th><th>Intitulé</th><th>Processus</th><th>Version</th><th>Statut Workflow</th><th>SAE VISIATIV</th><th>SHA-256</th><th>Actions</th></tr></thead><tbody id="proceduresTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-indicators" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Indicateurs de Performance (KPI) & Risque (KRI)</h1><p class="subtitle">Saisie périodique des réalisations et suivi des cibles</p></div>
+          <button class="btn btn-primary" onclick="openModal('newIndicatorModal')">➕ Nouvel Indicateur</button>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="data-table"><thead><tr><th>Code</th><th>Intitulé</th><th>Type</th><th>Processus</th><th>Cible</th><th>Réalisé</th><th>Fréquence</th><th>Statut</th><th>Saisie</th></tr></thead><tbody id="indicatorsTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-audit" class="content-tab hidden">
+        <div class="section-header">
+          <div><h1>Journalisation d'Audit & Piste de Sécurité (DNSSI)</h1><p class="subtitle">Traçabilité complète WORM — Rétention 12 mois minimum (Accès réservé)</p></div>
+          <button class="btn btn-secondary" onclick="loadAuditLogs()">🔄 Rafraîchir</button>
+        </div>
+        <div class="card"><div class="table-responsive"><table class="data-table table-logs"><thead><tr><th>Horodatage (UTC)</th><th>Utilisateur</th><th>IP</th><th>Opération</th><th>Objet</th><th>Détails</th><th>Résultat</th></tr></thead><tbody id="auditLogsTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-backup" class="content-tab hidden">
+        <div class="section-header"><div><h1>Sauvegarde Quotidienne & Continuité (PCA / PRA)</h1><p class="subtitle">Export complet chiffré Phase 3 (Réservé Administrateur / Direction)</p></div></div>
+        <div class="grid-2-cols">
+          <div class="card">
+            <div class="card-header"><h3>📦 Sauvegarde Intégrale Phase 3</h3></div>
+            <div class="card-body">
+              <p>Téléchargez l'image complète de la base (GRC, SMQ, utilisateurs, workflows et logs).</p>
+              <a href="/api/backup/export" class="btn btn-primary" download>📥 Télécharger Sauvegarde (JSON)</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>⚙️ Paramètres PCA / PRA</h3></div>
+            <div class="card-body"><ul class="checklist"><li><strong>Fréquence :</strong> Quotidienne 00:00 UTC</li><li><strong>RPO :</strong> &lt; 1 heure</li><li><strong>RTO :</strong> &lt; 4 heures</li><li><strong>Restauration :</strong> Test mensuel obligatoire</li></ul></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: LOGIN / MFA -->
+  <div id="loginModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Connexion Sécurisée CRI Souss-Massa</h3><button class="close-btn" onclick="closeModal('loginModal')">&times;</button></div>
+      <div class="modal-body">
+        <div id="loginFormStep1">
+          <div class="form-group"><label>Identifiant nominatif :</label><input type="text" id="loginUsername" class="form-control" value="admin_secu"></div>
+          <div class="form-group"><label>Mot de passe :</label><input type="password" id="loginPassword" class="form-control" value="AdminCRISM2026!"></div>
+          <div class="demo-credentials">
+            <strong>Comptes disponibles :</strong><br>
+            • Admin DSI (MFA) : <code>admin_secu</code> / <code>AdminCRISM2026!</code><br>
+            • Directrice CRI (MFA) : <code>directrice_crism</code> / <code>Directrice2026!</code><br>
+            • Resp. GRC (MFA) : <code>resp_grc</code> / <code>AuditGRC2026!</code><br>
+            • Resp. SMQ (MFA) : <code>resp_smq</code> / <code>Qualite2026!</code><br>
+            • Pilote CRUI : <code>pilote_crui</code> / <code>Instruction2026!</code>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="submitLogin()">Continuer</button>
+        </div>
+        <div id="loginFormStep2" class="hidden">
+          <div class="mfa-alert">🛡️ <strong>Validation TOTP (RFC 6238)</strong> — Saisissez le code à 6 chiffres généré par votre application Authenticator (Google/Microsoft Authenticator).</div>
+          <div class="form-group"><label>Code TOTP :</label><input type="text" id="loginMfaCode" class="form-control code-input" maxlength="6" placeholder="000000"></div>
+          <button class="btn btn-primary btn-block" onclick="submitLogin()">Valider TOTP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 MODALS -->
+  <div id="newIncidentModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Déclarer Non-Conformité / Réclamation Usager</h3><button class="close-btn" onclick="closeModal('newIncidentModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Code :</label><input type="text" id="incCode" class="form-control" placeholder="ex: NC-QUAL-02"></div>
+        <div class="form-group"><label>Type :</label><select id="incType" class="form-control"><option value="Non-Conformité">Non-Conformité (ISO 9001)</option><option value="Réclamation Usager">Réclamation Usager / Investisseur</option><option value="Incident Opérationnel">Incident Opérationnel</option></select></div>
+        <div class="form-group"><label>Intitulé :</label><input type="text" id="incTitle" class="form-control" placeholder="ex: Retard de réponse dossier investissement"></div>
+        <div class="form-group"><label>Processus :</label><select id="incProcess" class="form-control"></select></div>
+        <div class="grid-2-cols">
+          <div class="form-group"><label>Gravité :</label><select id="incSeverity" class="form-control"><option value="Mineure">Mineure</option><option value="Majeure">Majeure</option><option value="Critique">Critique</option></select></div>
+          <div class="form-group"><label>Méthode d'Analyse :</label><select id="incMethod" class="form-control"><option value="5 Pourquoi">5 Pourquoi</option><option value="Ishikawa">Diagramme d'Ishikawa</option></select></div>
+        </div>
+        <div class="form-group"><label>Cause Racine identifiée :</label><textarea id="incCause" class="form-control" rows="2" placeholder="Analyse préliminaire..."></textarea></div>
+        <div class="form-group"><label>Échéance SLA (Loi 55-19) :</label><input type="date" id="incSla" class="form-control" value="2026-12-30"></div>
+        <div class="form-group"><label><input type="checkbox" id="incAutoCapa" checked> <strong>Créer automatiquement l'action corrective dans le Plan CAPA</strong></label></div>
+        <button class="btn btn-primary btn-block" onclick="submitNewIncident()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newReviewModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Enregistrer une Revue de Direction (ISO 9001 §9.3)</h3><button class="close-btn" onclick="closeModal('newReviewModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Référence :</label><input type="text" id="revRef" class="form-control" placeholder="ex: RD-SMQ-2026-02"></div>
+        <div class="form-group"><label>Titre :</label><input type="text" id="revTitle" class="form-control" placeholder="ex: Revue de Direction Bilan Annuel"></div>
+        <div class="form-group"><label>Date :</label><input type="date" id="revDate" class="form-control" value="2026-12-20"></div>
+        <div class="form-group"><label>Décisions & Arbitrages :</label><textarea id="revDecisions" class="form-control" rows="2"></textarea></div>
+        <div class="form-group"><label>Actions Plan d'Amélioration Continue (PAC) :</label><textarea id="revPac" class="form-control" rows="2"></textarea></div>
+        <div class="form-group"><label><input type="checkbox" id="revAutoPac" checked> <strong>Injecter le PAC dans le Plan d'Action Unique (CAPA)</strong></label></div>
+        <button class="btn btn-primary btn-block" onclick="submitNewReview()">Clôturer la Revue de Direction</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newSurveyModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Enquête de Satisfaction Investisseur</h3><button class="close-btn" onclick="closeModal('newSurveyModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Référence :</label><input type="text" id="survRef" class="form-control" placeholder="ex: ENQ-2026-003"></div>
+        <div class="form-group"><label>Type Répondant :</label><select id="survType" class="form-control"><option value="Investisseur">Investisseur</option><option value="Porteur de Projet / TPME">Porteur de Projet / TPME</option><option value="Partenaire CRUI">Partenaire CRUI</option></select></div>
+        <div class="form-group"><label>Processus Évalué :</label><select id="survProcess" class="form-control"></select></div>
+        <div class="grid-2-cols">
+          <div class="form-group"><label>Satisfaction Globale (1-5) :</label><input type="number" id="survGlobal" class="form-control" min="1" max="5" value="5"></div>
+          <div class="form-group"><label>Respect Délais (1-5) :</label><input type="number" id="survDelay" class="form-control" min="1" max="5" value="4"></div>
+        </div>
+        <div class="form-group"><label>Commentaires :</label><textarea id="survComments" class="form-control" rows="2"></textarea></div>
+        <button class="btn btn-primary btn-block" onclick="submitNewSurvey()">Enregistrer & Recalculer KPI</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newIndicatorModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Nouvel Indicateur (KPI / KRI)</h3><button class="close-btn" onclick="closeModal('newIndicatorModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Code :</label><input type="text" id="indCode" class="form-control" placeholder="ex: KPI-CRUI-03"></div>
+        <div class="form-group"><label>Intitulé :</label><input type="text" id="indTitle" class="form-control" placeholder="ex: Taux de dossiers complets dès le 1er dépôt"></div>
+        <div class="grid-2-cols">
+          <div class="form-group"><label>Type :</label><select id="indType" class="form-control"><option value="KPI">KPI (Performance SMQ)</option><option value="KRI">KRI (Risque GRC)</option></select></div>
+          <div class="form-group"><label>Processus :</label><select id="indProcess" class="form-control"></select></div>
+        </div>
+        <div class="grid-2-cols">
+          <div class="form-group"><label>Cible :</label><input type="number" step="0.1" id="indTarget" class="form-control" value="90"></div>
+          <div class="form-group"><label>Valeur Actuelle :</label><input type="number" step="0.1" id="indActual" class="form-control" value="88"></div>
+        </div>
+        <div class="grid-2-cols">
+          <div class="form-group"><label>Unité :</label><input type="text" id="indUnit" class="form-control" value="%"></div>
+          <div class="form-group"><label>Fréquence :</label><select id="indFreq" class="form-control"><option value="Mensuel">Mensuel</option><option value="Trimestriel">Trimestriel</option><option value="Quotidien">Quotidien</option></select></div>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="submitNewIndicator()">Créer Indicateur</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newUserModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Créer un Utilisateur Nominatif (RBAC)</h3><button class="close-btn" onclick="closeModal('newUserModal')">&times;</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Identifiant :</label><input type="text" id="usrName" class="form-control" placeholder="ex: auditeur_interne"></div>
+        <div class="form-group"><label>Nom Complet :</label><input type="text" id="usrFull" class="form-control" placeholder="ex: Salma Bennani"></div>
+        <div class="form-group"><label>Email :</label><input type="email" id="usrEmail" class="form-control" placeholder="ex: s.bennani@cri-souss-massa.ma"></div>
+        <div class="grid-2-cols">
+          <div class="form-group"><label>Rôle RBAC :</label><select id="usrRole" class="form-control"><option value="PILOTE_PROCESSUS">PILOTE_PROCESSUS</option><option value="RESP_SMQ">RESP_SMQ</option><option value="RESP_GRC">RESP_GRC</option><option value="TOP_MANAGEMENT">TOP_MANAGEMENT</option><option value="ADMINISTRATEUR">ADMINISTRATEUR</option></select></div>
+          <div class="form-group"><label>Département :</label><input type="text" id="usrDept" class="form-control" value="Qualité & Audit"></div>
+        </div>
+        <div class="form-group"><label>Mot de passe initial :</label><input type="password" id="usrPass" class="form-control" value="CriSM2026!"></div>
+        <div class="form-group"><label><input type="checkbox" id="usrMfa" checked> <strong>Activer MFA obligatoire (DNSSI)</strong></label></div>
+        <button class="btn btn-primary btn-block" onclick="submitNewUser()">Créer le Compte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 & CORE MODALS -->
+  <div id="newMeetingModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-header"><h3>Session de Gouvernance</h3><button class="close-btn" onclick="closeModal('newMeetingModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Référence :</label><input type="text" id="meetRef" class="form-control"></div><div class="form-group"><label>Instance :</label><select id="meetBody" class="form-control"><option value="Comité d'Audit">Comité d'Audit</option><option value="Conseil d'Administration">Conseil d'Administration</option><option value="Comité de Direction">Comité de Direction</option></select></div><div class="form-group"><label>Titre :</label><input type="text" id="meetTitle" class="form-control"></div><div class="form-group"><label>Date :</label><input type="date" id="meetDate" class="form-control" value="2026-12-20"></div><div class="form-group"><label>Décisions :</label><textarea id="meetDecisions" class="form-control" rows="2"></textarea></div><button class="btn btn-primary btn-block" onclick="submitNewMeeting()">Valider</button></div></div></div>
+  <div id="newControlModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-header"><h3>Nouveau Contrôle Interne</h3><button class="close-btn" onclick="closeModal('newControlModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Code :</label><input type="text" id="ctrlCode" class="form-control"></div><div class="form-group"><label>Intitulé :</label><input type="text" id="ctrlTitle" class="form-control"></div><div class="form-group"><label>Processus :</label><select id="ctrlProcess" class="form-control"></select></div><div class="grid-2-cols"><div class="form-group"><label>Nature :</label><select id="ctrlType" class="form-control"><option value="Préventif">Préventif</option><option value="Détectif">Détectif</option><option value="Correctif">Correctif</option></select></div><div class="form-group"><label>Mode :</label><select id="ctrlMode" class="form-control"><option value="Automatisé">Automatisé</option><option value="Manuel">Manuel</option></select></div></div><div class="form-group"><label>Périodicité :</label><select id="ctrlFreq" class="form-control"><option value="Quotidien">Quotidien</option><option value="Mensuel">Mensuel</option><option value="Trimestriel">Trimestriel</option></select></div><div class="form-group"><label>Responsable :</label><input type="text" id="ctrlResp" class="form-control"></div><button class="btn btn-primary btn-block" onclick="submitNewControl()">Inscrire</button></div></div></div>
+  <div id="newAuditModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-header"><h3>Nouvelle Mission d'Audit</h3><button class="close-btn" onclick="closeModal('newAuditModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Code :</label><input type="text" id="audCode" class="form-control"></div><div class="form-group"><label>Titre :</label><input type="text" id="audTitle" class="form-control"></div><div class="form-group"><label>Type :</label><select id="audType" class="form-control"><option value="Audit Interne">Audit Interne</option><option value="Audit Qualité ISO 9001">Audit Qualité ISO 9001</option><option value="Audit de Conformité">Audit de Conformité</option></select></div><div class="form-group"><label>Processus :</label><select id="audProcess" class="form-control"></select></div><div class="form-group"><label>Auditeur Principal :</label><input type="text" id="audLead" class="form-control"></div><button class="btn btn-primary btn-block" onclick="submitNewAudit()">Ouvrir Mission</button></div></div></div>
+  <div id="newFindingModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-header"><h3>Nouveau Constat FRAP</h3><button class="close-btn" onclick="closeModal('newFindingModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Mission :</label><select id="frapMission" class="form-control"></select></div><div class="form-group"><label>Code FRAP :</label><input type="text" id="frapCode" class="form-control"></div><div class="form-group"><label>Faits :</label><textarea id="frapFacts" class="form-control" rows="2"></textarea></div><div class="form-group"><label>Gravité :</label><select id="frapType" class="form-control"><option value="Écart Mineur">Écart Mineur</option><option value="Écart Majeur">Écart Majeur</option><option value="Point Sensible">Point Sensible</option></select></div><div class="form-group"><label>Recommandation :</label><textarea id="frapRec" class="form-control" rows="2"></textarea></div><div class="form-group"><label><input type="checkbox" id="frapAutoAction" checked> <strong>Créer action CAPA automatiquement</strong></label></div><button class="btn btn-primary btn-block" onclick="submitNewFinding()">Enregistrer</button></div></div></div>
+  <div id="newComplianceModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-header"><h3>Nouvelle Obligation Légale</h3><button class="close-btn" onclick="closeModal('newComplianceModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Référence :</label><input type="text" id="compRef" class="form-control"></div><div class="form-group"><label>Thématique :</label><input type="text" id="compTheme" class="form-control"></div><div class="form-group"><label>Texte Juridique :</label><input type="text" id="compLaw" class="form-control"></div><div class="form-group"><label>Processus :</label><select id="compProcess" class="form-control"></select></div><div class="form-group"><label>Exigence :</label><textarea id="compReq" class="form-control" rows="2"></textarea></div><div class="form-group"><label>Statut :</label><select id="compStatus" class="form-control"><option value="Conforme">Conforme</option><option value="Partiellement Conforme">Partiellement Conforme</option><option value="Non Conforme">Non Conforme</option></select></div><button class="btn btn-primary btn-block" onclick="submitNewCompliance()">Enregistrer</button></div></div></div>
+  <div id="newProcedureModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-header"><h3>Nouvelle Procédure (Cycle Rédaction)</h3><button class="close-btn" onclick="closeModal('newProcedureModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Code :</label><input type="text" id="procCode" class="form-control" placeholder="ex: PRO-CRUI-02"></div><div class="form-group"><label>Intitulé :</label><input type="text" id="procTitle" class="form-control"></div><div class="form-group"><label>Processus :</label><select id="procProcess" class="form-control"></select></div><div class="form-group"><label>Version :</label><input type="text" id="procVersion" class="form-control" value="v1.0"></div><button class="btn btn-primary btn-block" onclick="submitNewProcedure()">Créer en Rédaction</button></div></div></div>
+  <div id="newRiskModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-header"><h3>Déclarer un Risque (ISO 31000)</h3><button class="close-btn" onclick="closeModal('newRiskModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Code :</label><input type="text" id="riskCode" class="form-control"></div><div class="form-group"><label>Intitulé :</label><input type="text" id="riskTitle" class="form-control"></div><div class="form-group"><label>Catégorie :</label><select id="riskCat" class="form-control"><option value="Opérationnel">Opérationnel</option><option value="Réglementaire">Réglementaire</option><option value="Sécurité / Cyber">Sécurité / Cyber</option><option value="Financier">Financier</option></select></div><div class="form-group"><label>Processus :</label><select id="riskProcess" class="form-control"></select></div><div class="grid-2-cols"><div class="form-group"><label>Probabilité (1-4) :</label><input type="number" id="riskP" class="form-control" min="1" max="4" value="2"></div><div class="form-group"><label>Impact (1-4) :</label><input type="number" id="riskI" class="form-control" min="1" max="4" value="3"></div></div><div class="form-group"><label>Stratégie :</label><select id="riskStrat" class="form-control"><option value="Réduire">Réduire</option><option value="Éviter">Éviter</option><option value="Transférer">Transférer</option><option value="Accepter">Accepter</option></select></div><div class="form-group"><label>Propriétaire :</label><input type="text" id="riskOwner" class="form-control"></div><button class="btn btn-primary btn-block" onclick="submitNewRisk()">Enregistrer</button></div></div></div>
+  <div id="newActionModal" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-header"><h3>Nouvelle Action CAPA</h3><button class="close-btn" onclick="closeModal('newActionModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Code :</label><input type="text" id="actCode" class="form-control"></div><div class="form-group"><label>Description :</label><input type="text" id="actTitle" class="form-control"></div><div class="form-group"><label>Source :</label><select id="actSource" class="form-control"><option value="Audit">Audit</option><option value="Non-Conformité">Non-Conformité</option><option value="Risque">Risque</option><option value="Revue de Direction">Revue de Direction</option></select></div><div class="form-group"><label>Processus :</label><select id="actProcess" class="form-control"></select></div><div class="form-group"><label>Responsable :</label><input type="text" id="actOwner" class="form-control"></div><div class="form-group"><label>Échéance :</label><input type="date" id="actDeadline" class="form-control" value="2026-12-31"></div><button class="btn btn-primary btn-block" onclick="submitNewAction()">Enregistrer</button></div></div></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

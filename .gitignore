@@ -1,0 +1,21 @@
+# Environnement & Secrets
+.env
+egouv-crism/.env
+*.pem
+*.key
+*.crt
+
+# Bases de données & Artefacts ML locaux
+egouv-crism/data/*.db
+ml-service/mlruns/
+ml-service/ml/artifacts/*.joblib
+ml-service/coverage.xml
+
+# Python / Node / OS
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.DS_Store
+Thumbs.db

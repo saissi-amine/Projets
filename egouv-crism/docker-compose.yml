@@ -1,0 +1,92 @@
+services:
+  egouv-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crism-egouv-app
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - egouv_data:/app/data
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/stats"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+
+  ml-service:
+    build:
+      context: ../ml-service
+      dockerfile: Dockerfile
+    container_name: crism-ml-service
+    restart: always
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: crism-prometheus
+    restart: always
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    expose:
+      - "9090"
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    container_name: crism-grafana
+    restart: always
+    depends_on:
+      - prometheus
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=CriSMGrafana2026!
+      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/grafana/
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+    volumes:
+      - ../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    expose:
+      - "3000"
+
+  nginx-proxy:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: crism-egouv-nginx
+    restart: always
+    depends_on:
+      egouv-app:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - nginx_certs:/etc/nginx/certs
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  egouv_data:
+    name: crism_egouv_database_volume
+  nginx_certs:
+    name: crism_egouv_tls_certs
+  prometheus_data:
+    name: crism_prometheus_data
+  grafana_data:
+    name: crism_grafana_data

@@ -1,0 +1,22 @@
+{
+  "name": "egouv-crism",
+  "version": "1.0.0",
+  "description": "Plateforme Intégrée de E-Gouvernance (GRC & SMQ) - CRI Souss-Massa (AOO n° 06/2026/CRISM)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "cri-souss-massa",
+    "e-gouvernance",
+    "grc",
+    "smq",
+    "iso9001",
+    "visiativ",
+    "dnssi",
+    "dgssi"
+  ],
+  "author": "CRI Souss-Massa / Titulaire du Marché",
+  "license": "Proprietary"
+}
+
