@@ -25,6 +25,8 @@ services:
       dockerfile: Dockerfile
     container_name: crism-ml-service
     restart: always
+    environment:
+      - ROOT_PATH=/ml
     expose:
       - "8000"
     healthcheck:
