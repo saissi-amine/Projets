@@ -8,7 +8,7 @@ on:
 
 jobs:
   quality-and-tests:
-    name: "Partie 1 & 2 : Ruff, Black, pytest & Sonar"
+    name: "Partie 1 & 2 : Ruff, Black & pytest"
     runs-on: ubuntu-latest
 
     steps:
@@ -39,30 +39,33 @@ jobs:
         working-directory: ml-service
         run: pytest
 
-      - name: SonarCloud Scan (Optional if SONAR_TOKEN configured)
-        if: ${{ secrets.SONAR_TOKEN != '' }}
-        uses: SonarSource/sonarcloud-github-action@master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-
   deploy-azure:
     name: "Partie 5 : Déploiement Automatisé sur Azure VM"
     needs: quality-and-tests
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.AZURE_VM_HOST != ''
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Check Azure deployment secrets
+        id: check_secrets
+        env:
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+        run: |
+          if [ -n "$VM_HOST" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "AZURE_VM_HOST secret not configured; skipping Azure SSH deploy."
+          fi
 
       - name: Deploy stack to Azure VM via SSH
+        if: steps.check_secrets.outputs.enabled == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.AZURE_VM_HOST }}
           username: ${{ secrets.AZURE_VM_USER }}
           password: ${{ secrets.AZURE_VM_PASSWORD }}
           script: |
-            cd ~/egouv-crism/.. || cd ~
             if [ ! -d ~/Projets/.git ]; then
               git clone https://github.com/saissi-amine/Projets.git ~/Projets
             else
