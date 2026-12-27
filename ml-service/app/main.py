@@ -6,7 +6,9 @@ from app.api.routes import router
 
 app = FastAPI(
     title="CRI Souss-Massa - Service Intelligent E-Gouvernance",
-    description="Microservice ML (SOLID, MLflow, Prometheus) pour la prédiction des retards CAPA/CRUI",
+    description=(
+        "Microservice ML (SOLID, MLflow, Prometheus) pour la prédiction des retards CAPA/CRUI"
+    ),
     version="1.0.0",
 )
 
