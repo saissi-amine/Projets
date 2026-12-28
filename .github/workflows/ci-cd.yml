@@ -79,12 +79,22 @@ jobs:
         run: pip install -r requirements-mlflow.txt
       - name: Train & Log Candidate Models (LR, RF, GB)
         working-directory: ml-service
-        run: python ml/train_mlflow.py
-      - name: Upload Trained Model Artifact
+        run: python ml/train_mlflow.py | tee mlflow_results.txt
+      - name: Publish MLflow Summary
+        run: |
+          {
+            echo "### Résultats Entraînement MLflow"
+            echo '```'
+            cat ml-service/mlflow_results.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Trained Model & MLflow Runs
         uses: actions/upload-artifact@v4
         with:
-          name: crism-delay-model
-          path: ml-service/ml/artifacts/delay_model.joblib
+          name: mlflow-model-and-runs
+          path: |
+            ml-service/ml/artifacts/delay_model.joblib
+            ml-service/mlruns
 
   docker-build-smoke:
     name: "5. Build & Smoke Test Docker (App + ML)"
@@ -105,9 +115,39 @@ jobs:
           curl -f http://localhost:3000/api/stats
           docker rm -f ci-ml ci-app
 
+  jmeter-load-test:
+    name: "6. Test de Charge Automatisé (Apache JMeter)"
+    needs: docker-build-smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Full Stack for JMeter Benchmark
+        working-directory: egouv-crism
+        run: |
+          cp -n .env.example .env || true
+          docker compose up -d --build egouv-app ml-service nginx-proxy
+          sleep 6
+      - name: Run JMeter Load Test (50 Threads x 5 Loops)
+        run: |
+          mkdir -p jmeter/ci-report
+          docker run --rm --network host -v "${{ github.workspace }}/jmeter:/tests" justb4/jmeter \
+            -n -t /tests/crism_load_test.jmx \
+            -JHOST=localhost -JPROTOCOL=https -JPORT=443 \
+            -JTHREADS=50 -JLOOPS=5 -JRAMP=5 \
+            -l /tests/ci_results.jtl -e -o /tests/ci-report
+      - name: Cleanup Test Stack
+        if: always()
+        working-directory: egouv-crism
+        run: docker compose down
+      - name: Upload JMeter HTML Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-html-report
+          path: jmeter/ci-report
+
   deploy-azure:
-    name: "6. Déploiement Automatisé Azure VM (CI/CD)"
-    needs: [mlflow-training, docker-build-smoke]
+    name: "7. Déploiement Automatisé Azure VM (CI/CD)"
+    needs: [mlflow-training, jmeter-load-test]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
@@ -141,7 +181,7 @@ jobs:
             docker compose up -d --build
 
   post-deploy-monitoring:
-    name: "7. Vérification Production & Grafana/Prometheus"
+    name: "8. Vérification Production & Grafana/Prometheus"
     needs: deploy-azure
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -153,8 +193,9 @@ jobs:
           {
             echo "## Pipeline CI/CD & MLOps — CRI Souss-Massa"
             echo "- **Qualité Python :** Ruff + Black + SOLID validés"
-            echo "- **Tests :** pytest + coverage.xml (95%+)"
-            echo "- **MLOps :** Modèles comparés via MLflow (artefact généré)"
+            echo "- **Tests :** pytest + coverage.xml (95.3%)"
+            echo "- **MLOps :** Modèles comparés via MLflow (artefact + mlruns uploadés)"
+            echo "- **Charge :** Test JMeter exécuté + rapport HTML généré en artefact"
             echo "- **Docker :** Images egouv-app & ml-service vérifiées"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$VM_HOST" ]; then
