@@ -1,0 +1,13 @@
+services:
+  mlflow:
+    image: python:3.12-slim
+    container_name: crism-mlflow
+    working_dir: /app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./ml-service:/app
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements-mlflow.txt &&
+      python ml/train_mlflow.py &&
+      mlflow ui --host 0.0.0.0 --port 5000"
